@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BELMOND — THE LIVING PASSPORT</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --belmond-white: #ffffff;
+            --belmond-off-white: #faf8f5;
+            --belmond-beige: #f0ece4;
+            --belmond-black: #1a1410;
+            --belmond-gold: #b8924a;
+            --belmond-grey: #9a9080;
+        }
+
+        body {
+            background-color: var(--belmond-white);
+            color: var(--belmond-black);
+            font-family: 'Jost', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3, h4, h5, .serif {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .tracking-widest-extra {
+            letter-spacing: 0.3em;
+        }
+
+        /* Navigation */
+        nav {
+            background-color: rgba(255, 255, 255, 0.98);
+            border-bottom: 1px solid var(--belmond-beige);
+            z-index: 1000;
+        }
+
+        .nav-link {
+            font-size: 0.7rem;
+            letter-spacing: 0.25em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            padding-bottom: 4px;
+        }
+
+        .nav-link.active {
+            color: var(--belmond-black);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background-color: var(--belmond-gold);
+        }
+
+        /* Section Handling */
+        .tab-content {
+            display: none;
+            padding-top: 64px;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Components */
+        .editorial-card {
+            border: 1px solid var(--belmond-beige);
+            padding: 2.5rem;
+            transition: transform 0.4s ease;
+        }
+
+        /* Smartphone UI */
+        .phone-frame {
+            width: 280px;
+            height: 560px;
+            border-radius: 40px;
+            border: 8px solid #1a1410;
+            background: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.1);
+            margin: 0 auto;
+        }
+        
+        .phone-frame.silver { border-color: #d1d5db; }
+        .phone-frame.gold { border-color: #b8924a; }
+
+        .phone-screen {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .phone-grid-row {
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            padding: 10px 0;
+            border-bottom: 1px solid #eeeeee;
+        }
+
+        .benefit-separator {
+            width: 40px;
+            height: 1px;
+            background-color: var(--belmond-beige);
+            margin: 1rem auto;
+        }
+
+        /* Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-left { opacity: 0; transform: translateX(-50px); transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .reveal-right { opacity: 0; transform: translateX(50px); transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .reveal-left.active, .reveal-right.active { opacity: 1; transform: translateX(0); }
+
+        .title-word {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .animate-title .title-word {
+            animation: wordFadeIn 0.8s forwards;
+        }
+
+        @keyframes wordFadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .timeline-line {
+            height: 1px;
+            background: var(--belmond-gold);
+            position: absolute;
+            top: 12px;
+            left: 0;
+            right: 0;
+            z-index: 0;
+        }
+
+        /* Table Stylings */
+        .editorial-table th, .editorial-table td {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid var(--belmond-beige);
+            text-align: left;
+        }
+
+        .kpi-table td {
+            font-family: 'Jost', sans-serif;
+            font-weight: 300;
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav class="fixed top-0 w-full px-8 py-5 flex justify-between items-center">
+        <div class="font-serif text-lg tracking-widest text-[#b8924a]" style="font-variant: small-caps;">BELMOND</div>
+        <div class="flex space-x-8 uppercase">
+            <span class="nav-link active" onclick="showTab('summary')">EXECUTIVE SUMMARY</span>
+            <span class="nav-link" onclick="showTab('diagnosis')">DIAGNOSIS</span>
+            <span class="nav-link" onclick="showTab('insights')">INSIGHTS</span>
+            <span class="nav-link" onclick="showTab('concept')">STRATEGIC CONCEPT</span>
+            <span class="nav-link" onclick="showTab('activation')">360° ACTIVATION</span>
+            <span class="nav-link" onclick="showTab('kpi')">KPI IMPACT</span>
+        </div>
+    </nav>
+
+    <!-- TAB 1: EXECUTIVE SUMMARY -->
+    <section id="summary" class="tab-content active">
+        <div class="relative h-[60vh] w-full overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1540541338287-41700207dee6?w=1600&q=80" class="w-full h-full object-cover" alt="Belmond Luxury Hotel">
+            <div class="absolute inset-0" style="background: rgba(0,0,0,0.35)"></div>
+            <div class="absolute inset-0 flex flex-col justify-center items-center text-center px-4">
+                <h1 class="text-6xl md:text-7xl font-light tracking-widest text-white mb-4">
+                    THE LIVING PASSPORT
+                </h1>
+                <p class="text-white uppercase tracking-widest-extra text-sm opacity-90">A DIGITAL TRANSFORMATION STRATEGY FOR BELMOND</p>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-8 py-20">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- DIAGNOSIS CARD -->
+                <div class="editorial-card reveal">
+                    <span class="text-[10px] tracking-widest-extra text-[#b8924a] uppercase font-bold">DIAGNOSIS</span>
+                    <h3 class="text-3xl italic mt-2 mb-4">A Brand With Presence, Without Belonging</h3>
+                    <ul class="space-y-3 text-xs tracking-wide leading-relaxed text-[#9a9080] uppercase">
+                        <li>• 47 iconic properties — but zero digital loyalty infrastructure</li>
+                        <li>• High brand awareness, near-zero community engagement (ER < 0.5%)</li>
+                        <li>• Every guest stay starts from zero — no digital continuity</li>
+                    </ul>
+                </div>
+                
+                <!-- CORRECTION 1: Updated Insights summary card -->
+                <div class="editorial-card reveal">
+                    <span class="text-[10px] tracking-widest-extra text-[#b8924a] uppercase font-bold">INSIGHTS</span>
+                    <h3 class="text-3xl italic mt-2 mb-4">Three Market Forces Belmond Cannot Ignore</h3>
+                    <ul class="space-y-4 text-[10px] tracking-wide leading-relaxed text-[#9a9080] uppercase list-none">
+                        <li>· Physical experiences are no longer enough — luxury consumers expect the brand to exist between stays, digitally.</li>
+                        <li>· Brands with active communities have a Brand Desirability Index 2.1× higher than those without one.</li>
+                        <li>· Today's luxury guest expects to be known, remembered, and surprised at every interaction — AI makes that possible at scale.</li>
+                    </ul>
+                </div>
+
+                <!-- STRATEGIC CONCEPT CARD -->
+                <div class="editorial-card reveal">
+                    <span class="text-[10px] tracking-widest-extra text-[#b8924a] uppercase font-bold">STRATEGIC CONCEPT</span>
+                    <h3 class="text-3xl italic mt-2 mb-4">The Living Passport</h3>
+                    <ul class="space-y-3 text-xs tracking-wide leading-relaxed text-[#9a9080] uppercase">
+                        <li>• A phygital digital object capturing every Belmond stay</li>
+                        <li>• Grows automatically with memories, images, and anecdotes</li>
+                        <li>• Two tiers: Silver Circle (Experience) & Gold Circle (NFT Art)</li>
+                    </ul>
+                </div>
+
+                <!-- ACTIVATION CARD -->
+                <div class="editorial-card reveal">
+                    <span class="text-[10px] tracking-widest-extra text-[#b8924a] uppercase font-bold">360° ACTIVATION</span>
+                    <h3 class="text-3xl italic mt-2 mb-4">Five Phases, One Community</h3>
+                    <ul class="space-y-3 text-xs tracking-wide leading-relaxed text-[#9a9080] uppercase">
+                        <li>• Phase 1-3: App development to Global Launch</li>
+                        <li>• Phase 4-5: KPI review and Platinum Status creation</li>
+                        <li>• A progressive roadmap from build to culture</li>
+                    </ul>
+                </div>
+
+                <!-- KPI CARD -->
+                <div class="editorial-card reveal md:col-span-2">
+                    <span class="text-[10px] tracking-widest-extra text-[#b8924a] uppercase font-bold">KPI IMPACT</span>
+                    <h3 class="text-3xl italic mt-2 mb-4">From 42 to 74 in Five Years</h3>
+                    <ul class="space-y-3 text-xs tracking-wide leading-relaxed text-[#9a9080] uppercase">
+                        <li>• Brand Desirability Index (BDI): target 74/100 by Year 5</li>
+                        <li>• Repeat Booking Rate: 22% → 62% | Activation: 88%</li>
+                        <li>• Every metric is real-time and owned by Belmond</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="mt-20 text-center">
+                <h2 class="text-4xl italic text-[#b8924a] font-light reveal">
+                    From followers to members. From stays to stories. From presence to belonging.
+                </h2>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 2: DIAGNOSIS -->
+    <section id="diagnosis" class="tab-content">
+        <div class="relative h-[45vh] w-full">
+            <img src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=1600&q=80" class="w-full h-full object-cover" alt="Belmond Hotel">
+            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-white"></div>
+        </div>
+        
+        <div class="max-w-4xl mx-auto px-8 py-16 text-center">
+            <h2 class="text-5xl font-light tracking-widest mb-16 uppercase">BELMOND SWOT ANALYSIS</h2>
+            
+            <p class="text-lg font-light leading-relaxed mb-16">
+                Belmond owns some of the world's most storied properties. Yet digitally, it remains a broadcaster — not a community. Millions follow. Almost none belong.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 text-left border border-[#f0ece4]">
+                <div class="p-10 bg-white">
+                    <span class="text-[10px] tracking-widest-extra text-[#b8924a] font-bold">STRENGTHS</span>
+                    <h3 class="text-2xl italic mb-4">An Irreplaceable Portfolio</h3>
+                    <ul class="text-sm space-y-3 text-[#9a9080]">
+                        <li>• 47 iconic properties across 24 countries</li>
+                        <li>• Unmatched narrative heritage (Orient Express, Cipriani)</li>
+                        <li>• LVMH ownership synergy potential</li>
+                    </ul>
+                </div>
+                <div class="p-10 bg-[#f0ece4]">
+                    <span class="text-[10px] tracking-widest-extra text-[#b8924a] font-bold">WEAKNESSES</span>
+                    <h3 class="text-2xl italic mb-4">No Digital Memory, No Community</h3>
+                    <ul class="text-sm space-y-3 text-[#1a1410]">
+                        <li>• Zero loyalty program or recognition system</li>
+                        <li>• Low engagement rate (< 0.5%) — passive base</li>
+                        <li>• No data accumulation across guest lifecycle</li>
+                    </ul>
+                </div>
+                <div class="p-10 bg-white md:border-t border-[#f0ece4]">
+                    <span class="text-[10px] tracking-widest-extra text-[#b8924a] font-bold">OPPORTUNITIES</span>
+                    <h3 class="text-2xl italic mb-4">A Window Opening Now</h3>
+                    <ul class="text-sm space-y-3 text-[#9a9080]">
+                        <li>• Phygital and AI reshaping luxury loyalty</li>
+                        <li>• First-mover advantage in ultra-luxury digital community</li>
+                        <li>• Gen Z HNWI demand for shared brand identity</li>
+                    </ul>
+                </div>
+                <div class="p-10 bg-[#f0ece4]">
+                    <span class="text-[10px] tracking-widest-extra text-[#b8924a] font-bold">THREATS</span>
+                    <h3 class="text-2xl italic mb-4">Competitors Are Already Moving</h3>
+                    <ul class="text-sm space-y-3 text-[#1a1410]">
+                        <li>• Marriott Bonvoy: 260M members, high engagement</li>
+                        <li>• Four Seasons: hyper-personalized digital concierge</li>
+                        <li>• Aman: building invitation-only global layers</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <h3 class="text-3xl italic mt-16 reveal">"The asset exists. The story exists. What is missing is the infrastructure to make belonging possible."</h3>
+        </div>
+    </section>
+
+    <!-- TAB 3: INSIGHTS -->
+    <section id="insights" class="tab-content">
+        <div class="max-w-7xl mx-auto px-8 py-20">
+            <div class="text-center mb-16">
+                <h2 class="text-5xl font-light tracking-widest mb-4">THREE FORCES RESHAPING LUXURY</h2>
+                <p class="uppercase tracking-widest-extra text-xs">THE MARKET HAS ALREADY MOVED. BELMOND MUST FOLLOW.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-24">
+                <!-- Card 1 -->
+                <div class="editorial-card bg-white flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs text-[#9a9080] block mb-2 uppercase tracking-widest">SHIFT 01 · PHYGITAL</span>
+                        <h3 class="text-2xl mb-4 serif">Belonging replaces ownership</h3>
+                        <p class="text-sm font-light leading-relaxed">59% of luxury consumers aged 25–45 now expect brands to offer exclusive digital community access between physical interactions.</p>
+                    </div>
+                    <span class="text-[9px] tracking-widest text-[#9a9080] mt-8 uppercase">SOURCE: BAIN LUXURY STUDY, 2024</span>
+                </div>
+                
+                <!-- Card 2 -->
+                <div class="editorial-card bg-white flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs text-[#9a9080] block mb-2 uppercase tracking-widest">SHIFT 02 · COMMUNITY</span>
+                        <h3 class="text-2xl mb-4 serif">Community drives desirability</h3>
+                        <p class="text-sm font-light leading-relaxed">The brands people belong to are twice as desired as the brands people merely follow.</p>
+                    </div>
+                    <span class="text-[9px] tracking-widest text-[#9a9080] mt-8 uppercase">SOURCE: MCKINSEY CX REPORT, 2024</span>
+                </div>
+                
+                <!-- Card 3 -->
+                <div class="editorial-card bg-white flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs text-[#9a9080] block mb-2 uppercase tracking-widest">SHIFT 03 · GENERATIVE AI</span>
+                        <h3 class="text-2xl mb-4 serif">AI redefines personalisation</h3>
+                        <p class="text-sm font-light leading-relaxed">AI personalisation increases guest satisfaction by +34%. Today's luxury guest expects the brand to know and surprise them.</p>
+                    </div>
+                    <span class="text-[9px] tracking-widest text-[#9a9080] mt-8 uppercase">SOURCE: SKIFT RESEARCH, 2024</span>
+                </div>
+            </div>
+
+            <div class="mb-8">
+                <span class="text-[10px] tracking-widest-extra text-[#b8924a] font-bold uppercase">COMPETITIVE LANDSCAPE · 2025</span>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full editorial-table text-xs tracking-wider">
+                    <thead>
+                        <tr class="bg-[#faf8f5] uppercase font-bold tracking-widest">
+                            <th class="text-[10px]">BRAND</th>
+                            <th class="text-[10px]">BDI 2025</th>
+                            <th class="text-[10px]">INSTAGRAM FOLLOWERS</th>
+                            <th class="text-[10px]">LOYALTY PROGRAM</th>
+                            <th class="text-[10px]">COMPETITIVE ADVANTAGE</th>
+                        </tr>
+                    </thead>
+                    <tbody class="font-light">
+                        <tr>
+                            <td class="font-bold">MARRIOTT BONVOY</td>
+                            <td>78/100</td>
+                            <td>3.2M</td>
+                            <td>Bonvoy — 6 tiers, 260M members. Points redeemable for stays, exclusive Moments experiences, and gamified seasonal challenges.</td>
+                            <td>The only luxury-adjacent hospitality brand to fully gamify loyalty at global scale — with Fortnite activations and experiential Moments driving 20% higher engagement than points redemptions.</td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold">FOUR SEASONS</td>
+                            <td>74/100</td>
+                            <td>4.8M</td>
+                            <td>No formal points program. Loyalty built through the Four Seasons App — digital key, chat concierge, personalised itinerary builder and in-stay service requests.</td>
+                            <td>Tech-enabled hyper-personalisation through a seamless digital concierge app that creates emotional loyalty without any discounting or transactional mechanic.</td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold">AMAN</td>
+                            <td>82/100</td>
+                            <td>1.1M</td>
+                            <td>Aman Club — invitation-only membership granting global property access, private wellness programs, and curated cultural events. No points, no tiers.</td>
+                            <td>Radical exclusivity as the core loyalty strategy — invitation-only access and scarcity of membership elevate desirability beyond what any points program can achieve.</td>
+                        </tr>
+                        <tr>
+                            <td class="font-bold">ROSEWOOD</td>
+                            <td>71/100</td>
+                            <td>890K</td>
+                            <td>Rosewood Sense — a wellness-first loyalty concept offering curated rituals, local immersion experiences, and holistic programming tailored to each property.</td>
+                            <td>Values-led loyalty anchored in wellness, craft and local culture — resonating more deeply with conscious luxury consumers than transactional reward systems.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <!-- CORRECTION 2: Footnote sentence removed entirely. -->
+            </div>
+            
+            <div class="mt-20 text-center">
+                <h3 class="text-3xl italic font-light reveal">"Every competitor is building a layer of digital belonging. Belmond has the most powerful story — and no platform to tell it on."</h3>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 4: STRATEGIC CONCEPT -->
+    <section id="concept" class="tab-content">
+        <div class="max-w-7xl mx-auto px-8 py-20">
+            <div id="concept-title" class="text-center mb-20">
+                <h1 class="text-7xl font-light tracking-widest mb-4">
+                    <span class="title-word">THE</span> 
+                    <span class="title-word italic text-[#b8924a]">LIVING</span> 
+                    <span class="title-word">PASSPORT</span>
+                </h1>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center mb-32">
+                <div class="reveal-left">
+                    <div class="mb-6">
+                        <span class="text-sm tracking-widest text-[#b8924a] uppercase">BELMOND LIVING PASSPORT</span>
+                    </div>
+                    <div class="phone-frame">
+                        <div class="phone-screen">
+                            <!-- Passport Header -->
+                            <div class="flex justify-between items-center mb-6">
+                                <span class="text-[9px] font-bold tracking-[0.3em] uppercase">PASSPORT</span>
+                                <div class="w-2 h-2 rounded-full bg-[#b8924a]"></div>
+                            </div>
+                            
+                            <!-- Name -->
+                            <h4 class="font-serif italic text-center text-lg mb-6">Graziosi Casimiro Giovanna</h4>
+                            
+                            <!-- Photo -->
+                            <img src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800&q=80" class="w-full h-[200px] object-cover rounded-2xl mb-6" alt="Passport Memory">
+                            
+                            <!-- Data Grid -->
+                            <div class="text-[8px] tracking-[0.15em] mb-4">
+                                <div class="phone-grid-row">
+                                    <span class="text-[#9a9080] uppercase">LOCATION</span>
+                                    <span class="text-[#1a1410] font-normal uppercase text-right">HOTEL CIPRIANI, VENICE</span>
+                                </div>
+                                <div class="phone-grid-row">
+                                    <span class="text-[#9a9080] uppercase">WEATHER</span>
+                                    <span class="text-[#1a1410] font-normal uppercase text-right">24°C · GOLDEN HOUR</span>
+                                </div>
+                                <div class="phone-grid-row">
+                                    <span class="text-[#9a9080] uppercase">DISH</span>
+                                    <span class="text-[#1a1410] font-normal uppercase text-right">CARPACCIO ORIGINALE</span>
+                                </div>
+                            </div>
+
+                            <!-- Anecdote -->
+                            <p class="font-serif italic text-[11px] text-center text-[#1a1410] leading-relaxed mb-6">
+                                "The bartender told us the cocktail was invented here in 1948."
+                            </p>
+
+                            <!-- Bottom Button -->
+                            <button class="w-[calc(100%+40px)] -mx-[20px] bg-black text-white text-[9px] py-6 tracking-[0.3em] uppercase mt-auto">
+                                SHARE MEMORY
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="reveal-right">
+                    <h2 class="text-5xl font-serif mb-8">A Living Archive,<br>In Your Pocket</h2>
+                    <div class="space-y-6 text-sm font-light leading-relaxed text-[#1a1410]">
+                        <p>Every stay leaves a mark. The Living Passport is your personal archive — a living digital object that captures what money can't recreate: the light that morning, the dish you didn't expect to love, the story behind the place.</p>
+                        <p>It grows every single day. New memories, new images, new details — added automatically as your journey unfolds. Like a catalogue of everything you have lived, always available to consult, always becoming richer.</p>
+                        <p>It belongs only to you. From your very first night, it lives in the Belmond app — your passport, your memories, your status, your invitations. One place. Entirely yours.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2 (Statuses) -->
+            <div class="bg-[#f0ece4] -mx-8 px-8 py-24">
+                <div class="max-w-5xl mx-auto text-center mb-16">
+                    <h2 class="text-4xl font-serif mb-4 uppercase tracking-widest">The longer you journey, the deeper you belong</h2>
+                    <p class="text-xs uppercase tracking-widest opacity-60">AS YOUR STORY GROWS, DOORS BEGIN TO OPEN.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-16 max-w-6xl mx-auto">
+                    <!-- SILVER Circle -->
+                    <div class="reveal-left">
+                        <div class="phone-frame silver mb-12">
+                            <div class="flex flex-col h-full">
+                                <div class="h-[70%] bg-gradient-to-b from-gray-100 to-white flex flex-col items-center justify-center p-8">
+                                    <h5 class="text-4xl font-serif text-gray-400 tracking-widest uppercase">SILVER</h5>
+                                    <span class="text-[8px] tracking-[0.4em] uppercase mt-2 text-gray-500">BELMOND</span>
+                                    <div class="w-12 h-[1px] bg-gray-200 my-6"></div>
+                                    <p class="font-serif italic text-sm text-gray-600">Graziosi Casimiro Giovanna</p>
+                                </div>
+                                <div class="h-[30%] bg-white border-t border-gray-100 p-6 flex items-center justify-center text-center rounded-t-3xl shadow-[0_-5px_15px_rgba(0,0,0,0.02)]">
+                                    <p class="font-serif italic text-xs leading-relaxed">
+                                        "You are invited — Private Concert, Château Léoube, Provence."
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <h4 class="font-serif italic text-2xl mb-6">What the Silver Circle unlocks</h4>
+                            <div class="text-[9px] tracking-widest uppercase font-light text-[#9a9080] space-y-3">
+                                <p>PRIVATE CONCERTS WITHIN BELMOND PROPERTIES</p>
+                                <div class="benefit-separator"></div>
+                                <p>EXCLUSIVE GALLERY OPENINGS & PRIVATE EXHIBITIONS</p>
+                                <div class="benefit-separator"></div>
+                                <p>INTIMATE CULINARY EXPERIENCES WITH BELMOND'S CHEFS</p>
+                                <div class="benefit-separator"></div>
+                                <p>PRIORITY ACCESS TO NEW PROPERTY OPENINGS</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GOLD Circle -->
+                    <div class="reveal-right">
+                        <div class="phone-frame gold mb-12">
+                            <div class="flex flex-col h-full">
+                                <div class="h-[60%] bg-gradient-to-b from-[#faf8f5] to-[#f4f1ea] flex flex-col items-center justify-center p-8">
+                                    <h5 class="text-4xl font-serif text-[#b8924a] tracking-widest uppercase">GOLD</h5>
+                                    <span class="text-[8px] tracking-[0.4em] uppercase mt-2 text-[#b8924a]">BELMOND</span>
+                                    <div class="w-12 h-[1px] bg-[#b8924a]/20 my-6"></div>
+                                    <p class="font-serif italic text-sm text-[#1a1410]">Graziosi Casimiro Giovanna</p>
+                                </div>
+                                <div class="h-[40%] bg-white border-t border-[#b8924a]/20 p-6 flex flex-col items-center justify-center text-center rounded-t-3xl shadow-[0_-5px_15px_rgba(0,0,0,0.02)]">
+                                    <p class="text-[10px] leading-relaxed mb-3">
+                                        Your artwork is being created by Sofia Benedetti, a local artist selected by Belmond Italy.
+                                    </p>
+                                    <div class="text-[8px] text-gray-400 tracking-widest mb-4">
+                                        PHYSICAL DELIVERY: 15 SEPTEMBER 2025<br>
+                                        NFT AVAILABLE: 22 SEPTEMBER 2025
+                                    </div>
+                                    <p class="font-serif italic text-[#b8924a] text-sm mb-4">Yours. Forever.*</p>
+                                    <p class="text-[7px] tracking-widest uppercase text-gray-400 font-bold">
+                                        NFT · CERTIFICATE OF AUTHENTICITY · PHYSICAL & DIGITAL
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <h4 class="font-serif italic text-2xl mb-6">What the Gold Circle unlocks</h4>
+                            <div class="text-[9px] tracking-widest uppercase font-light text-[#b8924a] space-y-3">
+                                <p>A UNIQUE ARTWORK COMMISSIONED FROM A LOCAL ARTIST</p>
+                                <div class="benefit-separator"></div>
+                                <p>THE ARTWORK IS CERTIFIED AS AN NFT — DIGITAL & PHYSICAL</p>
+                                <div class="benefit-separator"></div>
+                                <p>PRIVATE MEETING WITH THE ARTIST</p>
+                                <div class="benefit-separator"></div>
+                                <p>YOUR PIECE MAY BE LOANED TO BELMOND ART FAIRS</p>
+                                <div class="benefit-separator"></div>
+                                <p>LIFETIME ACCESS TO GOLD CIRCLE EVENTS GLOBALLY</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategic Closing Block -->
+                <div class="max-w-3xl mx-auto text-center py-24 px-4">
+                    <p class="font-serif italic text-2xl leading-relaxed text-black">
+                        "Like a Birkin — you know it might come. You stay present. You keep travelling. You share your memories. And one day, without warning, your status changes.
+                        <br><br>
+                        Until then, the Living Passport keeps you inside the Belmond world — your memories, your community, your exclusive experiences. A reason to come back. A reason to stay connected. The not-knowing is the point. The moment is always a surprise."
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-32 text-center">
+                <h4 class="font-serif italic text-2xl text-[#b8924a] mb-6">What might the algorithm consider?</h4>
+                <p class="text-[10px] text-[#9a9080] tracking-widest-extra uppercase max-w-2xl mx-auto">
+                    (Seniority · Properties visited · Geographic diversity · Passport richness · Organic social shares · In-app engagement · Member recommendations)
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 5: 360° ACTIVATION PLAN -->
+    <section id="activation" class="tab-content">
+        <div class="max-w-7xl mx-auto px-8 py-20">
+            <div class="text-center mb-24">
+                <h2 class="text-5xl font-light tracking-widest mb-4">FROM CONCEPT TO COMMUNITY</h2>
+                <p class="uppercase tracking-widest-extra text-xs">A FIVE-PHASE ROADMAP TO TRANSFORM BELMOND</p>
+            </div>
+
+            <div class="relative flex flex-col md:flex-row justify-between items-start space-y-12 md:space-y-0">
+                <div class="hidden md:block timeline-line"></div>
+                <div class="relative z-10 w-full md:w-1/5 text-center px-4">
+                    <div class="w-6 h-6 bg-[#b8924a] rounded-full mx-auto mb-4 border-4 border-white shadow-sm"></div>
+                    <span class="text-[9px] text-[#9a9080] tracking-widest uppercase">PHASE 1</span>
+                    <h4 class="font-serif italic text-lg mt-2 mb-6">Building the Foundation</h4>
+                    <div class="editorial-card bg-white text-left p-6">
+                        <span class="text-[9px] text-[#b8924a] font-bold tracking-widest uppercase block mb-2">APP DEVELOPMENT</span>
+                        <p class="text-[11px] leading-relaxed">Design, build and test the Belmond Living Passport app and its infrastructure.</p>
+                    </div>
+                </div>
+                <div class="relative z-10 w-full md:w-1/5 text-center px-4">
+                    <div class="w-6 h-6 bg-[#b8924a] rounded-full mx-auto mb-4 border-4 border-white shadow-sm"></div>
+                    <span class="text-[9px] text-[#9a9080] tracking-widest uppercase">PHASE 2</span>
+                    <h4 class="font-serif italic text-lg mt-2 mb-6">Creating Anticipation</h4>
+                    <div class="editorial-card bg-white text-left p-6">
+                        <span class="text-[9px] text-[#b8924a] font-bold tracking-widest uppercase block mb-2">COMMUNICATION</span>
+                        <p class="text-[11px] leading-relaxed">Build desire through a teaser campaign and private previews for VIPs.</p>
+                    </div>
+                </div>
+                <div class="relative z-10 w-full md:w-1/5 text-center px-4">
+                    <div class="w-6 h-6 bg-[#b8924a] rounded-full mx-auto mb-4 border-4 border-white shadow-sm"></div>
+                    <span class="text-[9px] text-[#9a9080] tracking-widest uppercase">PHASE 3</span>
+                    <h4 class="font-serif italic text-lg mt-2 mb-6">The Moment of Belonging</h4>
+                    <div class="editorial-card bg-white text-left p-6">
+                        <span class="text-[9px] text-[#b8924a] font-bold tracking-widest uppercase block mb-2">GLOBAL LAUNCH</span>
+                        <p class="text-[11px] leading-relaxed">Simultaneously activate across properties and open membership tiers.</p>
+                    </div>
+                </div>
+                <div class="relative z-10 w-full md:w-1/5 text-center px-4">
+                    <div class="w-6 h-6 bg-[#b8924a] rounded-full mx-auto mb-4 border-4 border-white shadow-sm"></div>
+                    <span class="text-[9px] text-[#9a9080] tracking-widest uppercase">PHASE 4</span>
+                    <h4 class="font-serif italic text-lg mt-2 mb-6">Listening and Evolving</h4>
+                    <div class="editorial-card bg-white text-left p-6">
+                        <span class="text-[9px] text-[#b8924a] font-bold tracking-widest uppercase block mb-2">KPI REVIEW</span>
+                        <p class="text-[11px] leading-relaxed">Measure first BDI results, gather feedback and iterate on UX.</p>
+                    </div>
+                </div>
+                <div class="relative z-10 w-full md:w-1/5 text-center px-4">
+                    <div class="w-6 h-6 bg-[#b8924a] rounded-full mx-auto mb-4 border-4 border-white shadow-sm"></div>
+                    <span class="text-[9px] text-[#9a9080] tracking-widest uppercase">PHASE 5</span>
+                    <h4 class="font-serif italic text-lg mt-2 mb-6">The Summit of Belonging</h4>
+                    <div class="editorial-card bg-white text-left p-6">
+                        <span class="text-[9px] text-[#b8924a] font-bold tracking-widest uppercase block mb-2">PLATINUM STATUS</span>
+                        <p class="text-[11px] leading-relaxed">Introduce an invitation-only Platinum Circle for legendary journeys.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-32 text-center">
+                <h3 class="text-3xl italic font-light reveal">"By Phase 5, the Living Passport is not a product — it is a culture."</h3>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 6: KPI IMPACT PROJECTION -->
+    <section id="kpi" class="tab-content">
+        <div class="max-w-7xl mx-auto px-8 py-20">
+            <div class="text-center mb-24">
+                <h2 class="text-5xl font-light tracking-widest mb-4 uppercase">Measuring what matters</h2>
+                <p class="uppercase tracking-widest-extra text-xs">EVERY SIGNAL IS AUTOMATIC. EVERY METRIC IS ALREADY OWNED BY BELMOND.</p>
+            </div>
+
+            <!-- Hero Numbers -->
+            <div class="flex flex-col md:flex-row justify-center items-center mb-12">
+                <div class="text-center px-12">
+                    <div id="counter-start" class="text-[120px] font-serif text-[#9a9080] leading-none">42</div>
+                    <span class="text-xs tracking-widest uppercase text-[#9a9080]">BASELINE</span>
+                </div>
+                <div class="text-center px-12 py-8">
+                    <div class="text-6xl text-[#9a9080] font-serif">→</div>
+                </div>
+                <div class="text-center px-12">
+                    <div id="counter-end" class="text-[120px] font-serif text-[#b8924a] leading-none">74</div>
+                    <span class="text-xs tracking-widest uppercase text-[#b8924a]">5-YEAR TARGET</span>
+                </div>
+            </div>
+
+            <!-- CORRECTION 3a: Updated sentence -->
+            <div class="text-center max-w-4xl mx-auto mt-16 mb-16">
+                <p class="font-serif italic text-2xl text-[#9a9080] leading-relaxed">
+                    The Brand Desirability Index is a composite score based on four KPIs, monitored in real time and not reliant on any external data sources.
+                </p>
+            </div>
+
+            <!-- CORRECTION 3b: Updated KPI Cards (horizontal row, left-aligned) -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-32 max-w-6xl mx-auto px-4">
+                <!-- Card 1 -->
+                <div class="bg-white border border-[#eeeeee] p-10 text-left flex flex-col shadow-sm">
+                    <span class="text-6xl font-serif text-[#b8924a] leading-none">30%</span>
+                    <span class="text-[9px] font-light tracking-[0.2em] uppercase mt-4 text-black">REPEAT BOOKING RATE</span>
+                    <span class="text-[10px] font-light italic text-[#9a9080] mt-2">The strongest behavioural signal: people come back.</span>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-white border border-[#eeeeee] p-10 text-left flex flex-col shadow-sm">
+                    <span class="text-6xl font-serif text-[#b8924a] leading-none">25%</span>
+                    <span class="text-[9px] font-light tracking-[0.2em] uppercase mt-4 text-black">PASSPORT ACTIVATION RATE</span>
+                    <span class="text-[10px] font-light italic text-[#9a9080] mt-2">The emotional signal: people choose to engage beyond the stay.</span>
+                </div>
+                <!-- Card 3 -->
+                <div class="bg-white border border-[#eeeeee] p-10 text-left flex flex-col shadow-sm">
+                    <span class="text-6xl font-serif text-[#b8924a] leading-none">25%</span>
+                    <span class="text-[9px] font-light tracking-[0.2em] uppercase mt-4 text-black">MEMORY SHARE RATE</span>
+                    <span class="text-[10px] font-light italic text-[#9a9080] mt-2">The advocacy signal: people want to be publicly associated with Belmond.</span>
+                </div>
+                <!-- Card 4 -->
+                <div class="bg-white border border-[#eeeeee] p-10 text-left flex flex-col shadow-sm">
+                    <span class="text-6xl font-serif text-[#b8924a] leading-none">20%</span>
+                    <span class="text-[9px] font-light tracking-[0.2em] uppercase mt-4 text-black">SOCIAL ENGAGEMENT RATE</span>
+                    <span class="text-[10px] font-light italic text-[#9a9080] mt-2">The social desirability signal: people talk about the brand organically.</span>
+                </div>
+            </div>
+
+            <!-- KPI Projection Table -->
+            <div class="bg-[#f0ece4] -mx-8 px-8 py-20">
+                <div class="max-w-6xl mx-auto bg-white p-12 shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left kpi-table">
+                            <thead>
+                                <tr class="border-b border-[#eeeeee]">
+                                    <th class="py-6 font-light text-[#9a9080] tracking-widest uppercase text-[9px]">METRIC</th>
+                                    <th class="py-6 font-light text-[#9a9080] tracking-widest uppercase text-[9px]">BASELINE</th>
+                                    <th class="py-6 font-light text-[#9a9080] tracking-widest uppercase text-[9px]">YEAR 1</th>
+                                    <th class="py-6 font-light text-[#9a9080] tracking-widest uppercase text-[9px]">YEAR 2</th>
+                                    <th class="py-6 font-light text-[#9a9080] tracking-widest uppercase text-[9px]">YEAR 3</th>
+                                    <th class="py-6 font-light text-[#9a9080] tracking-widest uppercase text-[9px]">YEAR 4</th>
+                                    <th class="py-6 font-light text-[#9a9080] tracking-widest uppercase text-[9px]">YEAR 5</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-[#eeeeee]">
+                                    <td class="py-8 text-[#1a1410]">Brand Desirability Index</td>
+                                    <td class="text-[#9a9080]">42/100</td>
+                                    <td>49/100</td>
+                                    <td>55/100</td>
+                                    <td>61/100</td>
+                                    <td>67/100</td>
+                                    <td class="text-[#b8924a] font-bold">74/100</td>
+                                </tr>
+                                <tr class="border-b border-[#eeeeee]">
+                                    <td class="py-8 text-[#1a1410]">Repeat Booking Rate</td>
+                                    <td class="text-[#9a9080]">22%</td>
+                                    <td>31%</td>
+                                    <td>41%</td>
+                                    <td>50%</td>
+                                    <td>56%</td>
+                                    <td class="text-[#b8924a] font-bold">62%</td>
+                                </tr>
+                                <tr class="border-b border-[#eeeeee]">
+                                    <td class="py-8 text-[#1a1410]">Passport Activation Rate</td>
+                                    <td class="text-[#9a9080]">0%</td>
+                                    <td>45%</td>
+                                    <td>60%</td>
+                                    <td>72%</td>
+                                    <td>82%</td>
+                                    <td class="text-[#b8924a] font-bold">88%</td>
+                                </tr>
+                                <tr class="border-b border-[#eeeeee]">
+                                    <td class="py-8 text-[#1a1410]">Memory Share Rate</td>
+                                    <td class="text-[#9a9080]">0%</td>
+                                    <td>15%</td>
+                                    <td>22%</td>
+                                    <td>28%</td>
+                                    <td>33%</td>
+                                    <td class="text-[#b8924a] font-bold">38%</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-8 text-[#1a1410]">Social Engagement Rate</td>
+                                    <td class="text-[#9a9080]">1.8%</td>
+                                    <td>3.5%</td>
+                                    <td>5%</td>
+                                    <td>6.5%</td>
+                                    <td>7.5%</td>
+                                    <td class="text-[#b8924a] font-bold">8.5%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Space -->
+    <div class="h-20 bg-white"></div>
+
+    <script>
+        // TAB SWITCHING
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            const links = document.querySelectorAll('.nav-link');
+            const indexMap = { 'summary': 0, 'diagnosis': 1, 'insights': 2, 'concept': 3, 'activation': 4, 'kpi': 5 };
+            links[indexMap[tabId]].classList.add('active');
+
+            if (tabId === 'concept') {
+                const title = document.getElementById('concept-title');
+                title.classList.remove('animate-title');
+                void title.offsetWidth; 
+                title.classList.add('animate-title');
+            }
+            window.scrollTo(0, 0);
+        }
+
+        // OBSERVER FOR REVEALS
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    if (entry.target.id === 'counter-end') animateValue("counter-end", 42, 74, 2000);
+                }
+            });
+        }, { threshold: 0.15 });
+
+        document.querySelectorAll('.reveal, .reveal-left, .reveal-right, #counter-end').forEach(el => observer.observe(el));
+
+        // BDI COUNTER ANIMATION
+        function animateValue(id, start, end, duration) {
+            let obj = document.getElementById(id);
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.innerHTML = Math.floor(progress * (end - start) + start);
+                if (progress < 1) window.requestAnimationFrame(step);
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        // INITIALIZE TITLE DELAYS
+        document.querySelectorAll('.title-word').forEach((word, i) => word.style.animationDelay = (i * 0.3) + "s");
+    </script>
+</body>
+</html>
